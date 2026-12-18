@@ -35,6 +35,36 @@
 - Hindi and other non-English text: more tokens for the same meaning (about double in my own test), because the tokenizer's vocabulary is built mostly from English text
 - Numbers, code and rare words also use more tokens
 
+## Add-on: Byte Pair Encoding (BPE)
+**Definition:** BPE is the method most modern tokenizers (including `tiktoken`) use to build their vocabulary. It starts from single characters (bytes) and repeatedly merges the most frequent adjacent pair into a new token.
+
+**Training steps (done once, by the model provider):**
+1. Split training text into single bytes (256 base tokens)
+2. Count every adjacent pair
+3. Merge the most frequent pair into one new token; record the merge
+4. Repeat until the vocabulary reaches its target size (e.g. `o200k_base` ≈ 200,000 tokens)
+
+**Encoding (every time you tokenize):** apply the recorded merges, in order, to the new text.
+
+**Worked example** (text: `low lower lowest`):
+| Step | Most frequent pair | New token |
+|---|---|---|
+| 1 | `l` + `o` (3 times) | `lo` |
+| 2 | `lo` + `w` (3 times) | `low` |
+| 3 | `low` + `e` (2 times) | `lowe` |
+
+**Why BPE:**
+| Approach | Problem |
+|---|---|
+| Character-level | Very long sequences, slow and costly |
+| Word-level | Huge vocabulary; unknown words cannot be handled |
+| **BPE (sub-word)** | Common words = 1 token, rare words = several pieces; byte-level BPE can encode any text, so there is no "unknown" token |
+
+**This explains Lesson 1:** English is frequent in training data, so English words got merged into single tokens. Hindi appeared less, so it has fewer merges and splits into more tokens.
+
+**Alternatives:** WordPiece (BERT), Unigram / SentencePiece (T5 and others).
+**Origin:** a compression algorithm (Gage, 1994); applied to language models by Sennrich et al. (2016); byte-level BPE popularised by GPT-2.
+
 ## Python
 ```python
 import tiktoken
@@ -74,5 +104,6 @@ enc.decode(ids)                             # token IDs -> text
 | 3 | Output is generated one token at a time. | Specify answer length, e.g. "Answer in 5 bullet points." |
 | 4 | Tokens ≈ words ÷ 0.75. | Estimate document size before pasting it into an AI tool. |
 | 5 | Rare words split into many tokens. | State unusual names and terms clearly in the prompt. |
+| 6 | BPE merges frequent text into single tokens. | Prefer common, standard wording over unusual phrasing in prompts. |
 
 Code: [lesson1_tokens.py](lesson1_tokens.py)
