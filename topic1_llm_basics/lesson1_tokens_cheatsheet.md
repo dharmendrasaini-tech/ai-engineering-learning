@@ -36,7 +36,9 @@
 - Numbers, code and rare words also use more tokens
 
 ## Add-on: Byte Pair Encoding (BPE)
-**Definition:** BPE is the method most modern tokenizers (including `tiktoken`) use to build their vocabulary. It starts from single characters (bytes) and repeatedly merges the most frequent adjacent pair into a new token.
+**Definition (interview version):** Byte Pair Encoding (BPE) is a tokenization algorithm that starts from single bytes and repeatedly merges the most frequent adjacent pair into a new token, until the vocabulary reaches its target size. The learned merges are then applied to any new text. Most modern tokenizers, including `tiktoken`, use it.
+
+**When it is used:** the merges are learned once (tokenizer training, before model training) and then applied every time text is encoded or decoded (model training and every request).
 
 **Training steps (done once, by the model provider):**
 1. Split training text into single bytes (256 base tokens)
