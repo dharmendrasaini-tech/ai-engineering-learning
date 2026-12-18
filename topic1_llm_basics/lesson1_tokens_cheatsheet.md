@@ -65,6 +65,33 @@
 **Alternatives:** WordPiece (BERT), Unigram / SentencePiece (T5 and others).
 **Origin:** a compression algorithm (Gage, 1994); applied to language models by Sennrich et al. (2016); byte-level BPE popularised by GPT-2.
 
+## Add-on: Special tokens
+- Tokenizers have **special tokens** that are not normal text, e.g. end-of-text, and markers for chat roles (system, user, assistant).
+- Chat APIs wrap every message in these markers, so a real request uses a few more tokens than the text alone.
+- The model generates an end token when it decides the answer is complete.
+
+## Add-on: Failures caused by tokenization
+| Failure | Cause | Fix |
+|---|---|---|
+| Wrong letter counts ("How many r's in strawberry?") | The model sees tokens, not letters | Use code for character-level tasks |
+| Weak exact arithmetic on long numbers | Numbers split into uneven token chunks | Use a calculator or code tool (Topic 7) |
+| Odd handling of rare names or misspellings | Rare text splits into many small pieces | Use standard spelling; give context |
+| Answer cut off mid-sentence | Output reached `max_tokens` | Raise the limit or ask for a shorter answer |
+
+## Add-on: Full cost formula
+`cost = (input_tokens ÷ 1,000,000 × input_price) + (output_tokens ÷ 1,000,000 × output_price)`
+- Input and output are priced separately; output is usually more expensive.
+- Output tokens are known only after the call, so budget with an expected answer length.
+
+## Interview follow-ups
+- "Why is a model bad at counting letters?" → It reads tokens, not characters.
+- "How would you reduce token cost?" → Shorter prompts, limit `max_tokens`, send only relevant context, cheaper model for simple tasks.
+- "Why does your token count differ from the API's bill?" → Special/formatting tokens, or a different tokenizer.
+
+## Later (not needed now)
+- Token IDs → embeddings (Topic 5)
+- Tokens per second and time to first token as speed metrics (Topic 9)
+
 ## Python
 ```python
 import tiktoken
