@@ -66,4 +66,13 @@ enc.decode(ids)                             # token IDs -> text
 - **Entry (0–2 yrs):** define a token, explain its effect on cost and limits, count tokens in Python
 - **Mid (2–5 yrs):** estimate monthly cost from traffic, reduce prompt tokens, handle several providers' tokenizers
 
+## Learning nuggets
+| # | Principle | Apply it |
+|---|---|---|
+| 1 | Chat history is resent as tokens every turn. | Start a new chat when a long one degrades; paste a short summary. |
+| 2 | Hindi uses about 2× the tokens of English. | Write prompts in English. |
+| 3 | Output is generated one token at a time. | Specify answer length, e.g. "Answer in 5 bullet points." |
+| 4 | Tokens ≈ words ÷ 0.75. | Estimate document size before pasting it into an AI tool. |
+| 5 | Rare words split into many tokens. | State unusual names and terms clearly in the prompt. |
+
 Code: [lesson1_tokens.py](lesson1_tokens.py)
