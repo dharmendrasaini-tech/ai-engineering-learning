@@ -74,6 +74,8 @@ Some providers can store the history, but earlier tokens can still be billed as 
 - Removing the system prompt while trimming
 - Naming a cause that the facts of the case already rule out
 - Filling the whole window because it is available
+- In code: using `len(messages)` as the token count (it counts messages, not tokens)
+- In code: removing items from the original list, or removing the system prompt with `messages.pop(0)`
 
 ## Later
 - Model choice, cost and speed (Lesson 5), retrieval with RAG (Part B)
@@ -90,3 +92,5 @@ Some providers can store the history, but earlier tokens can still be billed as 
 | 3 | The start and end of a long input often get used best. | Put your main instruction first or last. |
 | 4 | The answer needs space too. | Don't fill the whole window with input. |
 | 5 | More context is not always better. | Paste only the relevant part of a document. |
+
+Code: [history.py](history.py)
