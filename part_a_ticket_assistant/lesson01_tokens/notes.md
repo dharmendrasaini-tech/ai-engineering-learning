@@ -58,6 +58,26 @@ Easier by hand: find the price of 1,000 tokens first. At $2 and $10 per million,
 
 **"How would you reduce token cost?"** Send only needed text, limit output, use a cheaper model for simple tasks. Compare answer quality before and after.
 
+## Test questions and model answers
+
+**1. What is a token, and why should AgentHub count tokens before sending a ticket to a model?**
+> A token is a small piece of text that a model reads and writes, such as a word or part of a word. AgentHub should count tokens first because providers charge per token, and because a request over the model's limit can fail. Counting first lets the application estimate the cost and shorten or reject text that is too long.
+
+**2. A policy document has 1,500 English words and the summary is 400 tokens. What is the cost at $2 input and $10 output per 1 million tokens?**
+> Tokens: 1,500 ÷ 0.75 = 2,000. Input: 2 × $0.002 = $0.004. Output: 0.4 × $0.01 = $0.004. Total: **$0.008**.
+
+**3. The same problem is reported in English and in Hindi. Which ticket probably uses more tokens, and why?**
+> The Hindi ticket. BPE joins text that appears often into single tokens, and the tokenizer was built from mostly English text. Hindi words were joined less often, so they usually split into more pieces.
+
+**4. "Our ticket assistant's bill is twice what we estimated. What would you check?"**
+> The bill is the number of requests multiplied by the cost of one request, so I would first find which part is wrong. I would compare the API's usage data with the estimate, separately for input and output tokens. Then I would compare the number of API calls with the number of tickets. Once I know the cause, I would fix that cause.
+
+**Case A: output tokens are three times higher, but the visible summaries are short.**
+> The most likely cause is hidden reasoning tokens, which are billed as output. I would confirm it in the usage data, then use a lower reasoning setting or a model that does not reason for simple summaries.
+
+**Case B: tokens per request match the estimate, but the bill is double.**
+> The number of requests is probably higher than planned, because of retries, duplicate calls or more tickets. I would compare the API calls in the logs with the number of tickets. If the calls are also normal, I would check whether a more expensive model is in use.
+
 ## Common mistakes
 - Using the word count as the token count
 - Decimal slips: 400 tokens at $10 per million is $0.004, not $0.04
